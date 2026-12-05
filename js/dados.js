@@ -49,11 +49,10 @@ const produtos = [
    COLEÇÃO DE NATAL: "Do outro lado do guarda-roupa"
    ativo: true mostra a faixa no topo e a seção de Natal; false esconde tudo.
    prazo: último dia para pedir e receber antes do Natal (10 dias úteis de produção).
-   Os produtos abaixo são IDEIAS com fotos provisórias: troque img, desc e
-   preco quando a Irlem tiver os laços de Natal prontos e fotografados.
+   Produtos com fotos e valores reais da Irlem (05/12/2026).
    ============================================================ */
 const NATAL = {
-  ativo: false,
+  ativo: true,
   prazo: "08/12",
   /* vagas: quantos pedidos de Natal a Irlem ainda consegue fazer até o dia 24.
      Atualize sempre que ela fechar um pedido. 5 ou menos = "Últimas vagas!";
@@ -74,11 +73,29 @@ const NATAL = {
     ],
   },
   produtos: [
-    { nome: "Laço Poste de Luz", tam: "TM M", img: "aurora-gg.webp", provisoria: true,
-      desc: "Vermelho com um poste de luz aceso e flocos de neve bordados." },
-    { nome: "Laço Azevinho", tam: "TM P", img: "bela-dupla-p.webp", provisoria: true,
-      desc: "Creme com galhinhos de azevinho e frutinhas vermelhas." },
-    { nome: "Laço Bosque de Neve", tam: "Tam. único", img: "celina.webp", provisoria: true,
-      desc: "Branco com pinheirinhos, estrela dourada e um passarinho de inverno." },
+    { nome: "Dupla Bela", tam: "TM M", img: "natal-bela-vermelha.webp", preco: 32,
+      desc: "Dupla de laços vermelhos com rosinhas bordadas." },
+    { nome: "Dupla Bela", tam: "TM P e M", img: "natal-bela-verde.webp", preco: 32,
+      desc: "Dupla de laços verdes com bordado vermelho." },
+    { nome: "Dupla Agatha", tam: "TM M", img: "natal-agatha-verde.webp", preco: 42,
+      desc: "Dupla de laços verdes com florzinhas rosa bordadas." },
+    { nome: "Dupla Agatha Cogumelo", tam: "TM M", img: "natal-agatha-cogumelo.webp", preco: 42,
+      desc: "Dupla de laços em linho cru com cogumelinho bordado." },
+    { nome: "Dupla Manu Veludo", tam: "TM M", img: "natal-manu-veludo.webp", preco: 38,
+      desc: "Dupla de laços em veludo vermelho." },
+    { nome: "Laço Manu Dourado", tam: "TM M", img: "natal-manu-dourado.webp", preco: 28,
+      desc: "Laço dourado em renda delicada." },
+    { nome: "Laço Aurora", tam: "TM G", img: "natal-aurora.webp", preco: 42,
+      desc: "Laço grande em linho rosado com flor e folhinhas bordadas." },
+    { nome: "Laço Celina", tam: "Tam. único", img: "natal-celina.webp", preco: 39.9,
+      desc: "Laço vermelho grande com flores bordadas." },
+    { nome: "Hair clips Borboleta Dourada", tam: "Tam. único", img: "natal-borboleta.webp", preco: 19,
+      desc: "Par de borboletas douradas para prender o cabelo." },
+    { nome: "Tic tac É Natal", tam: "Tam. único", img: "natal-tictac.webp", preco: 28,
+      desc: "Tic tac bordado com motivos de Natal." },
+    { nome: "Trio Viva o Natal", tam: "Tam. único", img: "natal-trio-viva.webp", preco: 45,
+      desc: "Trio de laços de Natal: branco bordado, verde e renda." },
+    { nome: "Trio Encantado", tam: "Tam. único", img: "natal-trio-encantado.webp", preco: 28,
+      desc: "Trio de fitinhas: vermelha, branca e dourada." },
   ],
 };
