@@ -12,6 +12,15 @@ function precoTexto(p) {
 }
 function rotulo(p) { return p.nome + " (" + p.tam + ")"; }
 
+/* Coleção de Natal: entra no formulário e no zoom igual ao catálogo (valor do select começa com "n") */
+const natalItens = (typeof NATAL !== "undefined" && NATAL.ativo && Array.isArray(NATAL.produtos))
+  ? NATAL.produtos.map(p => ({ ...p, cat: ["natal"], natal: true })) : [];
+function itemDoModelo(valor) {
+  if (valor === "" || valor == null) return null;
+  const v = String(valor);
+  return v.startsWith("n") ? natalItens[Number(v.slice(1))] : produtos[Number(v)];
+}
+
 const grade = document.getElementById("grade");
 grade.innerHTML = produtos.map((p, i) => `
   <article class="cartela" data-index="${i}" data-cat="${p.cat.join(" ")}${p.nomeBordado ? " nome" : ""}">
@@ -46,10 +55,11 @@ const btnPedir = document.getElementById("pedir-personalizado");
 /* lista de modelos: cada produto com tamanho e valor, em ordem alfabética */
 const ordem = produtos.map((p, i) => i).sort((a, b) => rotulo(produtos[a]).localeCompare(rotulo(produtos[b]), "pt-BR"));
 modeloEl.innerHTML = '<option value="">Ainda não sei, quero ajuda</option>' +
-  ordem.map(i => `<option value="${i}">${rotulo(produtos[i])} · ${precoTexto(produtos[i])}</option>`).join("");
+  ordem.map(i => `<option value="${i}">${rotulo(produtos[i])} · ${precoTexto(produtos[i])}</option>`).join("") +
+  (natalItens.length ? `<optgroup label="Coleção de Natal">${natalItens.map((p, i) => `<option value="n${i}">${rotulo(p)} · ${precoTexto(p)}</option>`).join("")}</optgroup>` : "");
 
 function montarPedido() {
-  const p = modeloEl.value === "" ? null : produtos[Number(modeloEl.value)];
+  const p = itemDoModelo(modeloEl.value);
   const linhas = [
     "Olá, Irlem! Quero encomendar um laço:",
     "• Modelo: " + (p ? rotulo(p) + " · " + precoTexto(p) : "Ainda não sei, quero ajuda"),
@@ -96,9 +106,10 @@ const formEl = document.getElementById("form-laco");
 const OPC_ACABAMENTO = { faixa: 0, tiara: 2, ajuda: 3 }; // posições na lista "Acabamento"
 const semAnimacao = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function escolherModelo(idx) {
-  const p = produtos[idx];
-  modeloEl.value = String(idx);
+function escolherModelo(valor) {
+  const p = itemDoModelo(valor);
+  if (!p) return;
+  modeloEl.value = String(valor);
   acabamentoEl.selectedIndex = p.nome.startsWith("Tiara") ? OPC_ACABAMENTO.tiara
     : p.cat.includes("faixa") ? OPC_ACABAMENTO.faixa
     : OPC_ACABAMENTO.ajuda;
@@ -141,21 +152,26 @@ const lbBtn = document.getElementById("lb-btn");
 const lbFechar = document.getElementById("lb-fechar");
 
 function abrirZoom(idx) {
-  const p = produtos[idx];
+  const p = typeof idx === "object" ? idx : produtos[idx];
   if (!p || !lightbox) return;
   lbImg.src = "img/produtos/" + p.img;
   lbImg.alt = p.nome + " " + p.tam + ": " + p.desc;
   lbTitulo.textContent = rotulo(p) + " · " + precoTexto(p);
   lbDesc.textContent = p.desc;
-  const msg = "Olá, Irlem! Vi o " + rotulo(p) + " · " + precoTexto(p) + " no catálogo e quero encomendar.";
-  lbBtn.dataset.msg = msg;
-  lbBtn.href = linkPedido(msg);
+  lbBtn.dataset.valor = typeof idx === "object" ? "n" + natalItens.indexOf(idx) : String(idx);
   if (typeof lightbox.showModal === "function") {
     lightbox.showModal();
   } else {
     lightbox.setAttribute("open", "");
   }
 }
+
+/* "Quero esse laço" no zoom: fecha o zoom e leva ao formulário com o modelo escolhido */
+lbBtn.addEventListener("click", e => {
+  e.preventDefault();
+  fecharZoom();
+  escolherModelo(lbBtn.dataset.valor);
+});
 
 function fecharZoom() {
   if (!lightbox) return;
@@ -212,25 +228,8 @@ function contagemNatal(prazo, hoje = new Date()) {
 
   document.querySelectorAll(".js-natal-prazo").forEach(el => { el.textContent = NATAL.prazo; });
 
-  /* contagem regressiva até o prazo */
-  const conta = contagemNatal(NATAL.prazo);
-  const encerrado = !!(conta && conta.encerrado);
-  if (conta) {
-    const faixaPrazo = document.getElementById("faixa-prazo");
-    const secaoPrazo = document.getElementById("natal-prazo");
-    const ate = `<span class="faixa-longo"> (até <b>${NATAL.prazo}</b>)</span>`;
-    if (encerrado) {
-      faixaPrazo.innerHTML = "encomendas de Natal encerradas";
-      secaoPrazo.textContent = "❄ As encomendas de Natal deste ano foram encerradas. Fale com a Irlem para consultar disponibilidade.";
-    } else if (conta.dias === 0) {
-      faixaPrazo.innerHTML = "<b>último dia</b> para encomendar para o Natal!";
-      secaoPrazo.innerHTML = "❄ <b>Hoje é o último dia</b> para encomendar e receber antes do dia 24.";
-    } else if (conta.dias <= 30) {
-      const falta = conta.dias === 1 ? "falta 1 dia" : `faltam ${conta.dias} dias`;
-      faixaPrazo.innerHTML = `<b>${falta}</b><span class="faixa-longo"> para encomendar</span>${ate}`;
-      secaoPrazo.innerHTML = `❄ <b>${falta[0].toUpperCase() + falta.slice(1)}</b>: pedidos de Natal até <b>${NATAL.prazo}</b> para receber antes do dia 24.`;
-    }
-  }
+  /* sem prazo/contagem: a Irlem não quer mais exibir (encerrado fica sempre falso) */
+  const encerrado = false;
 
   /* vagas limitadas: número real, atualizado à mão em js/dados.js */
   const vagas = typeof NATAL.vagas === "number" ? Math.max(0, Math.floor(NATAL.vagas)) : null;
@@ -249,12 +248,14 @@ function contagemNatal(prazo, hoje = new Date()) {
   }
 
   const grade = document.getElementById("natal-grade");
-  grade.innerHTML = NATAL.produtos.map(p => `
-    <article class="cartela">
-      <div class="foto">
-        <img src="img/produtos/${p.img}" alt="${p.nome}: ${p.desc}" loading="lazy">
+  grade.innerHTML = natalItens.map((p, i) => `
+    <article class="cartela" data-index="${i}">
+      <div class="foto" role="button" tabindex="0" aria-label="Ver detalhes de ${p.nome}">
+        <img src="img/produtos/${p.img}" alt="${p.nome} ${p.tam}: ${p.desc}" loading="lazy">
         <span class="tam">${p.tam}</span>
-        ${p.provisoria ? '<span class="provisoria">Foto provisória</span>' : ""}
+        <span class="lupa-dica" title="Toque para ver os detalhes do bordado" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="10.5" cy="10.5" r="7"/><path d="M21 21l-5.2-5.2"/><path d="M8 10.5h5M10.5 8v5"/></svg>
+        </span>
       </div>
       <div class="info">
         <span class="tipo">Coleção de Natal</span>
@@ -262,13 +263,17 @@ function contagemNatal(prazo, hoje = new Date()) {
         <p class="preco">${typeof p.preco === "number" ? precoTexto(p) : "Valor em breve"}</p>
         <p class="desc">${p.desc}</p>
       </div>
-      <a class="btn btn-natal pedir" href="${linkPedido(encerrado
-          ? `Olá, Irlem! Vi o ${p.nome} (${p.tam}) da Coleção de Natal. Ainda tem disponibilidade?`
-          : esgotado
-          ? `Olá, Irlem! Vi que as vagas de Natal esgotaram. Quero entrar na lista de espera para o ${p.nome} (${p.tam}).`
-          : `Olá, Irlem! Vi o ${p.nome} (${p.tam}) da Coleção de Natal e quero encomendar para o Natal.`)}"
-         target="_blank" rel="noopener">${encerrado ? "Consultar disponibilidade" : esgotado ? "Entrar na lista de espera" : "Quero para o Natal"}</a>
+      <button type="button" class="btn btn-natal pedir" data-index="${i}">${esgotado ? "Entrar na lista de espera" : "Quero para o Natal"}</button>
     </article>`).join("");
+
+  grade.querySelectorAll(".foto").forEach((el, i) => {
+    const acao = () => abrirZoom(natalItens[i]);
+    el.addEventListener("click", acao);
+    el.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); acao(); }
+    });
+  });
+  grade.querySelectorAll(".pedir").forEach(btn => btn.addEventListener("click", () => escolherModelo("n" + btn.dataset.index)));
 
   /* vale-presente */
   const valeAtivo = !!(NATAL.vale && NATAL.vale.ativo);
@@ -312,10 +317,7 @@ function contagemNatal(prazo, hoje = new Date()) {
 
     /* depois do prazo, o vale vira o destaque da faixa */
     if (encerrado) {
-      document.getElementById("faixa-prazo").innerHTML = 'não deu tempo? Dê um <b>Vale-Presente Tineném</b>';
       if (faixa) faixa.href = "#vale-presente";
-      document.getElementById("natal-prazo").textContent =
-        "❄ As encomendas de Natal foram encerradas, mas ainda dá tempo de dar um Vale-Presente: a pequena escolhe o laço depois.";
     }
   }
 

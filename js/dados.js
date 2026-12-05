@@ -58,7 +58,7 @@ const NATAL = {
      Atualize sempre que ela fechar um pedido. 5 ou menos = "Últimas vagas!";
      0 = "esgotadas" (botões viram lista de espera); null = não mostra vagas.
      ⚠️ 15 é provisório: confirmar com a Irlem. */
-  vagas: 15,
+  vagas: null,
   /* vale-presente (cartão digital, enviado pelo WhatsApp): aparece na seção de Natal;
      depois do prazo vira o destaque da faixa. Confirmado com a Irlem em 18/10/2026.
      valores: em reais, com uma dica do que dá para escolher (alinhados aos preços do catálogo).
@@ -87,6 +87,10 @@ const NATAL = {
       desc: "Laço dourado em renda delicada." },
     { nome: "Laço Aurora", tam: "TM G", img: "natal-aurora.webp", preco: 42,
       desc: "Laço grande em linho rosado com flor e folhinhas bordadas." },
+    { nome: "Faixa Laço Branco", tam: "TM M", img: "natal-faixa-branca.webp",
+      desc: "Faixa com laço de linho claro e florzinha bordada." },
+    { nome: "Grampos Bordados de Natal", tam: "Tam. único", img: "natal-grampos-bordados.webp",
+      desc: "Par de grampos em linho com cereja e bandeirinhas bordadas." },
     { nome: "Laço Celina", tam: "Tam. único", img: "natal-celina.webp", preco: 39.9,
       desc: "Laço vermelho grande com flores bordadas." },
     { nome: "Hair clips Borboleta Dourada", tam: "Tam. único", img: "natal-borboleta.webp", preco: 19,
