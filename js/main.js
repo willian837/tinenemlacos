@@ -338,7 +338,29 @@ function contagemNatal(prazo, hoje = new Date()) {
         }, { threshold: 0.5 }).observe(video);
       }
       video.addEventListener("ended", () => { replay.hidden = false; });
-      replay.addEventListener("click", () => { replay.hidden = true; tocar(); });
+      replay.addEventListener("click", () => { replay.hidden = true; tocar(); if (comSom) tocarMusica(); });
+
+      /* música (10 s, do tamanho do vídeo): só com toque no botão; recomeça o vídeo junto com ela */
+      const som = document.getElementById("natal-som");
+      const musica = document.getElementById("natal-musica");
+      let comSom = false;
+      const tocarMusica = () => { musica.volume = 1; musica.currentTime = 0; musica.play().catch(() => {}); };
+      const marcarSom = (ligado) => {
+        comSom = ligado;
+        som.setAttribute("aria-pressed", String(ligado));
+        som.textContent = ligado ? "🔇 Sem música" : "🔊 Ouvir com música";
+      };
+      if (som && musica) {
+        som.hidden = false;
+        som.addEventListener("click", () => {
+          if (comSom) { musica.pause(); marcarSom(false); return; }
+          marcarSom(true); replay.hidden = true; tocar(); tocarMusica();
+        });
+        musica.addEventListener("timeupdate", () => { // abaixa o volume no último segundo e meio
+          const resta = musica.duration - musica.currentTime;
+          if (resta < 1.5) musica.volume = Math.max(0, resta / 1.5);
+        });
+      }
     }
   }
 

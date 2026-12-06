@@ -70,6 +70,15 @@ a { color: inherit; }
 .topo nav a:hover { color: var(--framboesa); }
 .topo .btn { padding: .7em 1.15em; font-size: var(--t-xs); flex-shrink: 0; white-space: nowrap; }
 @media (max-width: 1024px) { .topo nav { display: none; } .marca span { display: none; } }
+@media (max-width: 600px) { /* no celular o topo cabe na largura da tela, sem sobrar faixa ao lado */
+  .topo .wrap { gap: 10px; padding-inline: 14px; }
+  .marca { flex-shrink: 1; min-width: 0; gap: 8px; }
+  .marca img { width: 32px; height: 32px; }
+  .marca b { white-space: normal; font-size: 1rem; line-height: 1.1; }
+  .topo .btn { padding: .65em .95em; }
+  .modo-natal .topo .btn::after { display: none; }
+}
+html, body { overflow-x: clip; } /* proteção: nada empurra a página para os lados no celular */
 
 /* hero */
 .hero { padding-block: 56px 40px; position: relative; }
@@ -250,23 +259,47 @@ section { padding-block: 40px 72px; }
 .chips-ocasiao button.ativo { background: var(--rosinha); border-color: var(--framboesa); color: var(--framboesa-escura); font-weight: 700; }
 @media (max-width: 860px) { .atelie .wrap { grid-template-columns: 1fr; } }
 
-/* depoimentos: balões de conversa */
+/* depoimentos: cartões de conversa, com a frase de destaque em cima */
 .depo { background: color-mix(in srgb, var(--rosinha) 40%, var(--linho)); }
 .conversas { columns: 3 280px; column-gap: 20px; }
 .conversa {
-  break-inside: avoid; margin: 0 0 20px; padding: 18px 16px; border-radius: 18px;
-  background: var(--cartela); box-shadow: var(--sombra);
+  break-inside: avoid; margin: 0 0 20px; padding: 0 0 18px; border-radius: 18px; overflow: hidden;
+  background: var(--cartela); box-shadow: var(--sombra); border: 1px solid var(--linha);
   display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
 }
+.conversa-topo {
+  align-self: stretch; display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+  background: var(--rosinha); border-bottom: 1px dashed color-mix(in srgb, var(--framboesa) 30%, transparent);
+}
+.conversa-topo .avatar {
+  width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 50%;
+  background: var(--cartela); font-size: 1.05rem; box-shadow: 0 0 0 2px color-mix(in srgb, var(--framboesa) 25%, transparent);
+}
+.conversa-topo span:last-child { display: grid; line-height: 1.2; }
+.conversa-topo b { font-size: var(--t-s); font-weight: 700; }
+.conversa-topo small { font-size: .75rem; color: var(--tinta-suave); }
+.conversa .destaque {
+  margin: 10px 16px 6px; font: 400 1.25rem/1.25 var(--f-display); color: var(--framboesa-escura); text-wrap: balance;
+}
 .balao {
-  position: relative; max-width: 92%; padding: 8px 12px; border-radius: 4px 14px 14px 14px;
-  background: var(--linho); font-size: var(--t-s); line-height: 1.45; overflow-wrap: anywhere;
+  position: relative; max-width: calc(100% - 40px); margin-left: 16px; padding: 8px 12px 8px 12px;
+  border-radius: 4px 14px 14px 14px; background: var(--linho); border: 1px solid var(--linha);
+  font-size: var(--t-s); line-height: 1.45; overflow-wrap: anywhere;
 }
 .balao + .balao { border-radius: 14px; }
-.balao.emoji { font-size: 1.75rem; line-height: 1; padding: 6px 10px; background: transparent; }
-.balao mark { background: none; color: var(--framboesa); font-weight: 700; }
+.balao.emoji { font-size: 1.75rem; line-height: 1; padding: 4px 6px; background: transparent; border-color: transparent; }
+.balao mark { background: color-mix(in srgb, var(--rosinha) 70%, transparent); color: var(--framboesa-escura); font-weight: 700; border-radius: 4px; padding: 0 2px; }
 .depo .mais { margin-top: 8px; font-size: var(--t-s); font-weight: 600; }
 .depo .mais a { color: var(--framboesa); text-underline-offset: 3px; }
+@media (max-width: 600px) { /* no celular os cartões deslizam para o lado */
+  .conversas {
+    columns: auto; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory;
+    margin-inline: -20px; padding: 4px 20px 14px; scroll-padding-inline: 20px; scrollbar-width: none;
+  }
+  .conversas::-webkit-scrollbar { display: none; }
+  .conversa { flex: 0 0 84%; margin: 0; scroll-snap-align: start; }
+  .depo .mais::before { content: "Deslize para ver mais → "; display: block; font-weight: 500; color: var(--tinta-suave); margin-bottom: 4px; }
+}
 
 /* como pedir */
 .passos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; counter-reset: p; }
@@ -430,7 +463,7 @@ dialog.lightbox::backdrop {
 .natal-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 48px; align-items: center; }
 .natal-ilustra { margin: 0; width: 100%; position: relative; border-radius: 14px; overflow: hidden;
   box-shadow: 0 24px 60px -24px rgba(0,0,0,.7); }
-.natal-ilustra video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 50%; background: var(--noite); }
+.natal-ilustra video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: contain; background: var(--noite); } /* vídeo inteiro, sem corte/zoom */
 .natal-replay {
   position: absolute; right: 14px; bottom: 14px; z-index: 1; cursor: pointer;
   font: 600 var(--t-xs)/1 var(--f-corpo); color: var(--neve); padding: .7em 1em; border-radius: 999px;
@@ -438,6 +471,13 @@ dialog.lightbox::backdrop {
   background: color-mix(in srgb, var(--noite) 70%, transparent); backdrop-filter: blur(4px);
 }
 .natal-replay:hover { background: var(--noite); }
+.natal-som { /* mesmo visual do "abrir de novo", no canto esquerdo */
+  position: absolute; left: 14px; bottom: 14px; z-index: 1; cursor: pointer;
+  font: 600 var(--t-xs)/1 var(--f-corpo); color: var(--neve); padding: .7em 1em; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--neve) 35%, transparent);
+  background: color-mix(in srgb, var(--noite) 70%, transparent); backdrop-filter: blur(4px);
+}
+.natal-som:hover, .natal-som[aria-pressed="true"] { background: var(--noite); }
 .natal-ilustra::after { /* funde a borda de baixo com a noite */
   content: ""; position: absolute; inset: auto 0 0 0; height: 30%;
   background: linear-gradient(transparent, color-mix(in srgb, var(--noite) 55%, transparent)); pointer-events: none; }
@@ -478,7 +518,7 @@ dialog.lightbox::backdrop {
 
 @media (max-width: 860px) {
   .natal-wrap { grid-template-columns: 1fr; gap: 24px; justify-items: center; }
-  .natal-ilustra { max-width: 420px; }
+  .natal-ilustra { max-width: 340px; } /* vídeo vertical inteiro: mais estreito para não ficar alto demais */
   .natal-texto { text-align: center; justify-items: center; }
   .vagas-natal { justify-self: center; }
   .natal-grade { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
