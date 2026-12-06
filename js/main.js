@@ -367,6 +367,15 @@ function contagemNatal(prazo, hoje = new Date()) {
   /* modo Natal leve no resto da página (passarinho, linha dourada, azevinho, floquinho) */
   document.documentElement.classList.add("modo-natal");
 
+  /* texto do Natal: surge devagar quando aparece na tela (sem JS ou sem observer, fica visível) */
+  const textoNatal = document.querySelector(".natal-texto");
+  if (textoNatal && "IntersectionObserver" in window) {
+    textoNatal.classList.add("magia");
+    new IntersectionObserver(([e], obs) => {
+      if (e.isIntersecting) { textoNatal.classList.add("visivel"); obs.disconnect(); }
+    }, { threshold: 0.35 }).observe(textoNatal);
+  }
+
   /* neve: densa e branca na seção de Natal; rala e azulada no topo claro */
   nevar(secao, secao.querySelector(".neve"), { cor: "rgba(244,241,236,.85)", max: 90, espaco: 14 });
   const hero = document.querySelector(".hero");
