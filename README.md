@@ -3,7 +3,7 @@
 Landing page da **Tineném Laços & Acessórios**, ateliê de laços de tecido bordados à mão em Castanhal-PA.
 A página apresenta o catálogo e leva a cliente direto para o WhatsApp com o pedido já escrito.
 
-**Site no ar:** https://willian837.github.io/tinenemlacos/
+**Site no ar:** https://tinenemlacos.com.br/
 
 ![Página inicial da Tineném Laços & Acessórios](.github/preview.jpg)
 
