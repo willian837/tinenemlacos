@@ -429,3 +429,85 @@ function nevar(area, canvas, { cor, max, espaco }) {
     }).observe(area);
   }
 }
+
+/* fio de costura: o fio faz ondas e laçadas, cresce com a rolagem e a agulha segue na ponta;
+   chegando ao fim da página o fio vira um laço */
+{
+  const fio = document.getElementById("fio");
+  const caminho = document.getElementById("fio-caminho");
+  const agulha = document.getElementById("fio-agulha");
+  const laco = document.getElementById("fio-laco");
+  if (fio && caminho && agulha && laco) {
+    const reduzido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let pts = [], textos = [], larguraBase = 0, alturaBase = 0, ultimo = -1;
+
+    /* monta o fio: ondas suaves e, de tempos em tempos, uma laçada (curva trocoide) */
+    const montar = () => {
+      const grande = window.innerWidth >= 1200;
+      const H = window.innerHeight, fim = H - (grande ? 56 : 42);
+      const cfg = grande ? { cx: 22, A: 18, r: 19, c: 12, lam: 120 } : { cx: 11, A: 6, r: 9, c: 6.5, lam: 90 };
+      const bruto = [[cfg.cx, -20]];
+      let y = -20, sinal = 1;
+      const onda = (lam) => {
+        for (let s = 2; s <= lam; s += 2) bruto.push([cfg.cx + sinal * cfg.A * (1 - Math.cos(2 * Math.PI * s / lam)) / 2, y + s]);
+        y += lam; sinal = -sinal;
+      };
+      const lacada = () => {
+        for (let t = 0.08; t <= 2 * Math.PI + 0.001; t += 0.08)
+          bruto.push([cfg.cx + cfg.r * (1 - Math.cos(t)), y + cfg.c * t + cfg.r * Math.sin(t)]);
+        y += 2 * Math.PI * cfg.c;
+      };
+      const alturaLaco = 2 * Math.PI * cfg.c;
+      while (y + 2 * cfg.lam + alturaLaco < fim) { onda(cfg.lam); onda(cfg.lam); lacada(); }
+      if (fim - y > 10) onda(fim - y);          // fecha com uma onda do tamanho que sobrou
+      /* reamostra a cada 3 px de comprimento, para a agulha andar em velocidade constante */
+      pts = [bruto[0]];
+      let resto = 0;
+      for (let i = 1; i < bruto.length; i++) {
+        const [x0, y0] = bruto[i - 1], [x1, y1] = bruto[i];
+        const d = Math.hypot(x1 - x0, y1 - y0);
+        let pos = 3 - resto;
+        while (pos <= d) { const f = pos / d; pts.push([x0 + (x1 - x0) * f, y0 + (y1 - y0) * f]); pos += 3; }
+        resto = d - (pos - 3);
+      }
+      textos = pts.map(([x, y]) => x.toFixed(1) + "," + y.toFixed(1));
+      const [ex, ey] = pts[pts.length - 1];       // o laço fica na ponta final do fio
+      laco_pos(ex, ey, grande);
+      larguraBase = window.innerWidth; alturaBase = H; ultimo = -1;
+    };
+    const laco_pos = (ex, ey, grande) => {
+      const w = grande ? 46 : 32;
+      laco.style.left = (ex - w / 2) + "px"; laco.style.top = (ey - 3) + "px";
+    };
+
+    const desenhar = (p) => {
+      const k = Math.round(p * (pts.length - 1));
+      if (k === ultimo) return;
+      ultimo = k;
+      caminho.setAttribute("d", "M" + textos.slice(0, k + 1).join("L"));
+      const [x, y] = pts[k];
+      const [xa, ya] = pts[Math.max(0, k - 2)], [xb, yb] = pts[Math.min(pts.length - 1, k + 2)];
+      const graus = Math.atan2(-(xb - xa), yb - ya) * 180 / Math.PI;   // a agulha aponta para onde o fio vai
+      agulha.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) rotate(" + graus.toFixed(1) + "deg) translateX(-50%)";
+      fio.classList.toggle("pronto", p > 0.985);
+    };
+
+    const progresso = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      return max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    };
+
+    montar();
+    if (reduzido) {
+      desenhar(1);
+    } else {
+      let pendente = false;
+      const atualizar = () => { pendente = false; desenhar(progresso()); };
+      window.addEventListener("scroll", () => { if (!pendente) { pendente = true; requestAnimationFrame(atualizar); } }, { passive: true });
+      window.addEventListener("resize", () => {   // a barra do navegador do celular muda pouco a altura: só refaz se mudou de verdade
+        if (window.innerWidth !== larguraBase || Math.abs(window.innerHeight - alturaBase) > 100) { montar(); desenhar(progresso()); }
+      });
+      atualizar();
+    }
+  }
+}

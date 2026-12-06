@@ -621,3 +621,23 @@ dialog.lightbox::backdrop {
   .vale { grid-template-columns: 1fr; padding: 26px 22px; gap: 24px; }
   .vale-form .btn-cheio { justify-self: stretch; }
 }
+
+/* fio de costura na lateral: ondas e laçadas que crescem com a rolagem; a agulha vai na ponta e no fim vira um laço */
+.fio { position: fixed; top: 0; bottom: 0; left: 0; width: 60px; z-index: 5; pointer-events: none; }
+.fio-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.fio-svg path { fill: none; stroke: var(--framboesa); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 9 6; opacity: .9; }
+.fio-agulha { position: absolute; left: 0; top: 0; width: 18px; height: 45px; transform-origin: 0 0; will-change: transform;
+  filter: drop-shadow(0 1px 1.5px rgba(62, 40, 54, .45)); transition: opacity .3s ease; }
+.fio-laco { position: absolute; left: 0; top: 0; width: 32px; height: 24px; opacity: 0; transform: scale(.4); transform-origin: 50% 0;
+  transition: opacity .4s ease, transform .5s cubic-bezier(.3, 1.6, .5, 1); }
+.fio.pronto .fio-laco { opacity: 1; transform: scale(1); }
+.fio.pronto .fio-agulha { opacity: 0; }
+@media (min-width: 1200px) {
+  .fio { width: 100px; }
+  .fio-agulha { width: 22px; height: 55px; }
+  .fio-laco { width: 46px; height: 35px; }
+}
+@media (prefers-reduced-motion: reduce) { /* sem movimento: o fio já aparece inteiro, com o laço no fim */
+  .fio-laco { opacity: 1; transform: none; transition: none; }
+  .fio-agulha { display: none; }
+}
