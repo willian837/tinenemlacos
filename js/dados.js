@@ -19,8 +19,6 @@ const INSTAGRAM = "https://www.instagram.com/tinenemlacos/";
    preco        valor em reais, só o número (ex.: 32 ou 32.5). Sem preco, o cartão mostra "Consulte"
    desc         descrição curta */
 const produtos = [
-  { nome: "Laço Bela", tam: "TM M", cat: ["faixa"], nomeBordado: "Maria", img: "bela-m.webp", preco: 32,
-    desc: "Faixinha lilás clara com buquê de rosas bordadas e uma abelhinha voando." },
   { nome: "Laço Aurora", tam: "TM GG", cat: ["faixa"], nomeBordado: "Helena", img: "aurora-gg.webp", preco: 45,
     desc: "Laço vermelho grande na faixa, com dois nomes bordados e rosinhas brancas." },
   { nome: "Laço Celina", tam: "Tam. único", cat: ["laco"], img: "celina.webp", preco: 38,
@@ -31,8 +29,6 @@ const produtos = [
     desc: "Azul serenata com borboletas e um coração em ponto corrido." },
   { nome: "Dupla Agatha", tam: "TM P", cat: ["kit"], nomeBordado: "Luiz", img: "agatha-dupla.webp", preco: 35,
     desc: "Par de laços nude com margaridas e o nome bordado em cada um." },
-  { nome: "Laço Bela", tam: "TM P", cat: ["faixa"], nomeBordado: "Isadora", img: "bela-p.webp", preco: 28,
-    desc: "Faixinha rosa com o nome bordado em dourado e rosas em tons de creme." },
   { nome: "Tiara Lisa", tam: "Tiara", cat: ["faixa"], img: "tiara-lisa.webp", preco: 38,
     desc: "Tiara pink com laço bordado: florzinha, cogumelo, borboleta e trilha pontilhada." },
   { nome: "Dupla Bela", tam: "TM P e G", cat: ["kit"], img: "bela-dupla-pg.webp", preco: 38,
@@ -43,6 +39,27 @@ const produtos = [
     desc: "Par de laços rosé clássicos, cada um com um pequeno coração bordado em branco." },
   { nome: "Dupla Bela", tam: "TM P", cat: ["kit"], img: "bela-dupla-p.webp", preco: 28,
     desc: "Par de laços off-white com rosinha laranja e folhas bordadas." },
+  { nome: "Laço Agatha", tam: "TM M", cat: ["laco"], nomeBordado: "Zoe", img: "laco-agatha-azul.webp", preco: 35,
+    desc: "Laço azul acinzentado em linho, com flores e folhinhas bordadas e o nome bordado." },
+  { nome: "Laço Bela", tam: "TM M", cat: ["laco"], img: "laco-bela-rosa.webp", preco: 28.5,
+    desc: "Laço rosa com cogumelinho, florzinha e borboleta bordados." },
+  { nome: "Dupla Agatha", tam: "TM M", cat: ["kit"], img: "dupla-agatha-marinho.webp", preco: 42,
+    desc: "Par de laços azul-marinho com flores bordadas em rosa, creme e vinho." },
+  { nome: "Laço Laura", tam: "TM G", cat: ["laco"], img: "laco-laura-rosa.webp", preco: 45,
+    desc: "Laço grande rosa pink com margaridas bordadas em branco." },
+  { nome: "Tiara em Tecido de Linho", tam: "Tiara", cat: ["faixa"], img: "tiara-linha-flores.webp", preco: 38,
+    desc: "Tiara rosa pink com flores, folhinhas, cogumelo e borboleta bordados." },
+  { nome: "Laço Bela", tam: "RN", cat: ["faixa"], img: "bela-rn-rose-girassol.webp", preco: 32,
+    desc: "Faixinha RN com laço bordado em sete cores diferentes.",
+    fotos: [
+      { img: "bela-rn-rose-girassol.webp", cor: "Rosê com girassol" },
+      { img: "bela-rn-rosa.webp", cor: "Rosa" },
+      { img: "bela-rn-azul.webp", cor: "Azul" },
+      { img: "bela-rn-lilas-claro.webp", cor: "Lilás claro" },
+      { img: "bela-rn-nude.webp", cor: "Nude" },
+      { img: "bela-rn-pink.webp", cor: "Pink" },
+      { img: "bela-rn-lilas.webp", cor: "Lilás" },
+    ] },
 ];
 
 /* ============================================================
@@ -101,5 +118,9 @@ const NATAL = {
       desc: "Trio de laços de Natal: branco bordado, verde e renda." },
     { nome: "Trio Encantado", tam: "Tam. único", img: "natal-trio-encantado.webp", preco: 28,
       desc: "Trio de fitinhas: vermelha, branca e dourada." },
+    { nome: "Tiara Camurça Vermelha", tam: "Tiara", img: "tiara-camurca-vermelha.webp", preco: 33,
+      desc: "Tiara de camurça vermelha, macia e confortável para o dia a dia." },
+    { nome: "Faixinha Camurça Vermelha", tam: "TM MM", img: "faixinha-camurca-vermelha.webp", preco: 30,
+      desc: "Faixinha de camurça vermelha com laço, para tamanhos TM e MM." },
   ],
 };

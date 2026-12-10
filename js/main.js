@@ -12,6 +12,21 @@ function precoTexto(p) {
 }
 function rotulo(p) { return p.nome + " (" + p.tam + ")"; }
 
+/* várias cores do mesmo modelo (p.fotos = [{ img, cor }]); sem fotos extras, usa só a foto principal */
+function fotosDe(p) { return p.fotos && p.fotos.length ? p.fotos : [{ img: p.img, cor: "" }]; }
+const fotoAtual = {}; // produto (índice) -> posição da cor que está aparecendo
+let corPedido = null; // cor escolhida no "Quero esse", para entrar na mensagem
+function midiaCartela(p, i) {
+  const fotos = fotosDe(p);
+  const slides = fotos.map((f, k) => `<img class="${k === 0 ? "ativa" : ""}" src="img/produtos/${f.img}" alt="${p.nome} ${p.tam}${f.cor ? " " + f.cor : ""}: ${p.desc}" loading="${i < 4 && k === 0 ? "eager" : "lazy"}">`).join("");
+  const controles = fotos.length < 2 ? "" : `
+      <button type="button" class="seta prev" aria-label="Cor anterior">‹</button>
+      <button type="button" class="seta next" aria-label="Próxima cor">›</button>
+      <span class="bolinhas">${fotos.map((f, k) => `<i data-k="${k}"${k === 0 ? ' class="ativa"' : ""}></i>`).join("")}</span>`;
+  const corTag = fotos[0].cor ? `<span class="cor-tag">${fotos[0].cor}</span>` : "";
+  return `<div class="slides">${slides}</div>${controles}${corTag}`;
+}
+
 /* Coleção de Natal: entra no formulário e no zoom igual ao catálogo (valor do select começa com "n") */
 const natalItens = (typeof NATAL !== "undefined" && NATAL.ativo && Array.isArray(NATAL.produtos))
   ? NATAL.produtos.map(p => ({ ...p, cat: ["natal"], natal: true })) : [];
@@ -25,7 +40,7 @@ const grade = document.getElementById("grade");
 grade.innerHTML = produtos.map((p, i) => `
   <article class="cartela" data-index="${i}" data-cat="${p.cat.join(" ")}${p.nomeBordado ? " nome" : ""}">
     <div class="foto" role="button" tabindex="0" aria-label="Ver detalhes de ${p.nome}">
-      <img src="img/produtos/${p.img}" alt="${p.nome} ${p.tam}: ${p.desc}" loading="${i < 4 ? "eager" : "lazy"}">
+      ${midiaCartela(p, i)}
       <span class="tam">${p.tam}</span>
       <span class="lupa-dica" title="Toque para ver os detalhes do bordado" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="10.5" cy="10.5" r="7"/><path d="M21 21l-5.2-5.2"/><path d="M8 10.5h5M10.5 8v5"/></svg>
@@ -66,6 +81,7 @@ function montarPedido() {
     "• Acabamento: " + acabamentoEl.value,
     "• Cor: " + corEl.value
   ];
+  if (p && corPedido && corPedido.valor === modeloEl.value) linhas.push("• Cor escolhida: " + corPedido.cor);
   if (ocasiaoEl && ocasiaoEl.value && ocasiaoEl.value !== "Uso no dia a dia") {
     linhas.push("• Ocasião: " + ocasiaoEl.value);
   }
@@ -120,7 +136,41 @@ function escolherModelo(valor) {
   void formEl.offsetWidth; // reinicia a animação se tocar em outro produto
   formEl.classList.add("destaque");
 }
-grade.querySelectorAll(".pedir").forEach(btn => btn.addEventListener("click", () => escolherModelo(Number(btn.dataset.index))));
+grade.querySelectorAll(".pedir").forEach(btn => btn.addEventListener("click", () => {
+  const i = Number(btn.dataset.index);
+  const cor = fotosDe(produtos[i])[fotoAtual[i] || 0].cor;
+  corPedido = cor ? { valor: String(i), cor } : null;
+  escolherModelo(i);
+}));
+
+/* carrossel de cores: setas, bolinhas e arrastar no celular */
+function mostrarCor(cartela, i, k) {
+  const fotos = fotosDe(produtos[i]), n = fotos.length;
+  k = (k + n) % n;
+  fotoAtual[i] = k;
+  cartela.querySelectorAll(".slides img").forEach((im, j) => im.classList.toggle("ativa", j === k));
+  cartela.querySelectorAll(".bolinhas i").forEach((b, j) => b.classList.toggle("ativa", j === k));
+  const tag = cartela.querySelector(".cor-tag");
+  if (tag) tag.textContent = fotos[k].cor;
+}
+grade.addEventListener("click", e => {
+  const seta = e.target.closest(".seta"), bola = e.target.closest(".bolinhas i");
+  if (!seta && !bola) return;
+  e.preventDefault();
+  const cartela = e.target.closest(".cartela"), i = Number(cartela.dataset.index);
+  mostrarCor(cartela, i, bola ? Number(bola.dataset.k) : (fotoAtual[i] || 0) + (seta.classList.contains("next") ? 1 : -1));
+});
+let toqueX = null;
+grade.addEventListener("touchstart", e => { toqueX = e.target.closest(".foto") ? e.touches[0].clientX : null; }, { passive: true });
+grade.addEventListener("touchend", e => {
+  if (toqueX === null) return;
+  const dx = e.changedTouches[0].clientX - toqueX;
+  toqueX = null;
+  const cartela = e.target.closest(".cartela");
+  if (!cartela || Math.abs(dx) < 40 || cartela.querySelectorAll(".slides img").length < 2) return;
+  const i = Number(cartela.dataset.index);
+  mostrarCor(cartela, i, (fotoAtual[i] || 0) + (dx < 0 ? 1 : -1));
+}, { passive: true });
 
 /* links de pedido */
 document.querySelectorAll(".js-whats").forEach(a => {
@@ -150,15 +200,39 @@ const lbTitulo = document.getElementById("lb-titulo");
 const lbDesc = document.getElementById("lb-desc");
 const lbBtn = document.getElementById("lb-btn");
 const lbFechar = document.getElementById("lb-fechar");
+const lbPrev = document.getElementById("lb-prev"), lbNext = document.getElementById("lb-next");
+const lbBolinhas = document.getElementById("lb-bolinhas");
+let lbIdx = null, lbK = 0; // produto aberto na ampliação e a cor que aparece
+
+/* mostra uma cor na ampliação; se for produto do catálogo, mantém a cartela na mesma cor */
+function lbMostrar(p, k) {
+  const fotos = fotosDe(p), n = fotos.length;
+  k = (k + n) % n;
+  lbK = k;
+  const f = fotos[k];
+  lbImg.src = "img/produtos/" + f.img;
+  lbImg.alt = p.nome + " " + p.tam + (f.cor ? " " + f.cor : "") + ": " + p.desc;
+  lbTitulo.textContent = rotulo(p) + (f.cor ? " · " + f.cor : "") + " · " + precoTexto(p);
+  lbBtn.dataset.cor = f.cor || "";
+  const multi = n > 1 && lbIdx !== null;
+  lbPrev.hidden = lbNext.hidden = lbBolinhas.hidden = !multi;
+  lbBolinhas.innerHTML = multi ? fotos.map((_, j) => `<i class="${j === k ? "ativa" : ""}"></i>`).join("") : "";
+  if (multi) mostrarCor(grade.querySelector(`.cartela[data-index="${lbIdx}"]`), lbIdx, k);
+}
+lbPrev.addEventListener("click", e => { e.stopPropagation(); if (lbIdx !== null) lbMostrar(produtos[lbIdx], lbK - 1); });
+lbNext.addEventListener("click", e => { e.stopPropagation(); if (lbIdx !== null) lbMostrar(produtos[lbIdx], lbK + 1); });
+lbBolinhas.addEventListener("click", e => {
+  const b = e.target.closest("i");
+  if (b && lbIdx !== null) lbMostrar(produtos[lbIdx], [...lbBolinhas.children].indexOf(b));
+});
 
 function abrirZoom(idx) {
   const p = typeof idx === "object" ? idx : produtos[idx];
   if (!p || !lightbox) return;
-  lbImg.src = "img/produtos/" + p.img;
-  lbImg.alt = p.nome + " " + p.tam + ": " + p.desc;
-  lbTitulo.textContent = rotulo(p) + " · " + precoTexto(p);
+  lbIdx = typeof idx === "object" ? null : idx;
   lbDesc.textContent = p.desc;
   lbBtn.dataset.valor = typeof idx === "object" ? "n" + natalItens.indexOf(idx) : String(idx);
+  lbMostrar(p, typeof idx === "object" ? 0 : (fotoAtual[idx] || 0));
   if (typeof lightbox.showModal === "function") {
     lightbox.showModal();
   } else {
@@ -170,6 +244,7 @@ function abrirZoom(idx) {
 lbBtn.addEventListener("click", e => {
   e.preventDefault();
   fecharZoom();
+  corPedido = lbBtn.dataset.cor ? { valor: lbBtn.dataset.valor, cor: lbBtn.dataset.cor } : null;
   escolherModelo(lbBtn.dataset.valor);
 });
 
@@ -187,8 +262,9 @@ grade.querySelectorAll(".foto").forEach(el => {
     const cartela = el.closest(".cartela");
     if (cartela) abrirZoom(Number(cartela.dataset.index));
   };
-  el.addEventListener("click", acao);
+  el.addEventListener("click", e => { if (!e.target.closest(".seta, .bolinhas")) acao(); });
   el.addEventListener("keydown", e => {
+    if (e.target !== el) return; // setas e bolinhas têm o próprio teclado
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       acao();

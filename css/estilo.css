@@ -183,6 +183,21 @@ section { padding-block: 40px 72px; }
 }
 .cartela:hover .lupa-dica { opacity: 1; transform: scale(1.1); color: var(--framboesa); }
 .cartela .nome-tag { position: absolute; bottom: 10px; right: 10px; background: var(--framboesa); color: #fff; font: 700 1rem/1 var(--f-bordado); padding: 6px 11px 7px; border-radius: 999px; }
+/* carrossel de cores (produtos com várias cores) */
+.cartela .slides { position: absolute; inset: 0; }
+.cartela .slides img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease, transform .4s ease; }
+.cartela .slides img.ativa { opacity: 1; }
+.cartela .seta { position: absolute; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; border-radius: 50%; border: 0; padding: 0;
+  background: var(--cartela); color: var(--tinta); font: 700 1.25rem/1 var(--f-corpo); display: grid; place-items: center; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,.18); z-index: 2; }
+.cartela .seta.prev { left: 8px; }
+.cartela .seta.next { right: 8px; }
+.cartela .seta:hover { background: var(--framboesa); color: #fff; }
+.cartela .bolinhas { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; z-index: 2; }
+.cartela .bolinhas i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.75); box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+.cartela .bolinhas i.ativa { background: var(--framboesa); }
+.cartela .cor-tag { position: absolute; bottom: 10px; left: 10px; background: var(--cartela); color: var(--tinta); font-size: var(--t-xs); font-weight: 700;
+  padding: 4px 9px; border-radius: 999px; z-index: 2; }
 .cartela .info { padding: 16px 16px 18px; display: grid; gap: 6px; flex: 1; align-content: start; }
 .cartela h3 { font-size: 1.25rem; }
 .cartela .tipo { font-size: var(--t-xs); letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-suave); font-weight: 600; }
@@ -425,6 +440,17 @@ dialog.lightbox::backdrop {
   display: flex; align-items: center; justify-content: center; overflow: hidden;
 }
 .lb-foto img { width: 100%; height: 100%; max-height: 55vh; object-fit: cover; display: block; }
+.lb-foto { position: relative; }
+.lb-foto [hidden] { display: none !important; }
+.lb-foto .seta { position: absolute; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 50%; border: 0; padding: 0;
+  background: var(--cartela); color: var(--tinta); font: 700 1.5rem/1 var(--f-corpo); display: grid; place-items: center; cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.lb-foto .seta.prev { left: 10px; }
+.lb-foto .seta.next { right: 10px; }
+.lb-foto .seta:hover { background: var(--framboesa); color: #fff; }
+.lb-foto .bolinhas { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; }
+.lb-foto .bolinhas i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255,255,255,.8); box-shadow: 0 0 0 1px rgba(0,0,0,.2); cursor: pointer; }
+.lb-foto .bolinhas i.ativa { background: var(--framboesa); }
 .lb-corpo { padding: 20px 22px 24px; display: grid; gap: 10px; }
 .lb-corpo h3 { font-size: 1.4rem; }
 .lb-corpo p { font-size: var(--t-s); color: var(--tinta-suave); line-height: 1.5; margin: 0; }
