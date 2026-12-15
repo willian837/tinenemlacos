@@ -469,6 +469,22 @@ dialog.lightbox::backdrop {
   --azevinho: #B8323F;
 }
 
+.aviso-recesso { background: var(--rosinha); color: var(--tinta); border-bottom: 1px dashed var(--linha); text-align: center; font-size: var(--t-s); padding: 12px 16px; }
+.aviso-recesso[hidden] { display: none; }
+.aviso-recesso p { margin: 0; }
+.aviso-recesso b { color: var(--framboesa); font-weight: 600; }
+.aviso-recesso { animation: pulsa-recesso 2s ease-in-out infinite; }
+.aviso-recesso p { animation: pulsa-texto 2s ease-in-out infinite; }
+@keyframes pulsa-recesso {
+  0%, 100% { background-color: var(--rosinha); }
+  50% { background-color: color-mix(in srgb, var(--framboesa) 28%, var(--rosinha)); }
+}
+@keyframes pulsa-texto {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) { .aviso-recesso, .aviso-recesso p { animation: none; } }
+
 .faixa-natal {
   display: block; text-align: center; text-decoration: none;
   background: var(--noite); color: var(--neve);

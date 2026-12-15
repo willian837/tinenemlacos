@@ -279,6 +279,14 @@ if (lightbox) {
   });
 }
 
+/* Recesso de fim de ano (liga/desliga em js/dados.js → RECESSO.ativo) */
+(function recesso() {
+  const aviso = document.getElementById("aviso-recesso");
+  if (!aviso || typeof RECESSO === "undefined" || !RECESSO.ativo) return;
+  aviso.querySelectorAll(".js-recesso-volta").forEach(el => { el.textContent = RECESSO.volta; });
+  aviso.hidden = false;
+})();
+
 /* Contagem até o prazo de Natal ("dd/mm"). Devolve quantos dias faltam
    (0 = é hoje) ou encerrado = true depois do prazo. Conta dias de calendário. */
 function contagemNatal(prazo, hoje = new Date()) {

@@ -10,6 +10,13 @@
 const WHATSAPP = "5591985663741";
 const INSTAGRAM = "https://www.instagram.com/tinenemlacos/";
 
+/* 🎄 Recesso de fim de ano: ativo: true mostra o aviso "agenda fechada" no topo do site;
+   false esconde. volta: data do retorno, no formato "dd/mm/aaaa". */
+const RECESSO = {
+  ativo: true,
+  volta: "01/01/2027",
+};
+
 /* Cada produto:
    nome         nome do modelo (também aparece na lista "Modelo" do formulário)
    tam          tamanho mostrado na etiqueta da foto
