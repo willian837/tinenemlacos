@@ -530,6 +530,7 @@
     </div>
     <div class="wrap credito">
       <p>© <span id="ano">2026</span> Tineném Laços &amp; Acessórios</p>
+      <p id="visitas" hidden>👀 <strong id="visitas-n"></strong> visitas ao site</p>
       <p>Feito por <a href="https://willtech-fog6.onrender.com/" target="_blank" rel="noopener">WillTech Serviços em Tecnologia</a></p>
     </div>
   </footer>
@@ -587,6 +588,15 @@
   <script src="js/dados.js"></script>
   <script src="js/main.js"></script>
   <!-- Contador de visitas (GoatCounter, sem cookies) -->
+  <script>
+    fetch("https://tinenemlacos.goatcounter.com/counter/TOTAL.json")
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(); })
+      .then(function (d) {
+        document.getElementById("visitas-n").textContent = d.count;
+        document.getElementById("visitas").hidden = false;
+      })
+      .catch(function () {});
+  </script>
   <script data-goatcounter="https://tinenemlacos.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 
