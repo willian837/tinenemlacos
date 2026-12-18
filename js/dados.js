@@ -111,7 +111,7 @@ const NATAL = {
       desc: "Laço dourado em renda delicada." },
     { nome: "Laço Aurora", tam: "TM G", img: "natal-aurora.webp", preco: 42,
       desc: "Laço grande em linho rosado com flor e folhinhas bordadas." },
-    { nome: "Faixa Laço Branco", tam: "TM M", img: "natal-faixa-branca.webp", preco: 30,
+    { nome: "Laço Agatha", tam: "TM M", img: "natal-faixa-branca.webp", preco: 30,
       desc: "Faixa com laço de linho claro e florzinha bordada." },
     { nome: "Grampos Bordados de Natal", tam: "Tam. único", img: "natal-grampos-bordados.webp", preco: 28,
       desc: "Par de grampos em linho com cereja e bandeirinhas bordadas." },
