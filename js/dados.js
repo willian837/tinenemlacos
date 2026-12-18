@@ -89,7 +89,7 @@ const NATAL = {
      validade: até quando a criança pode escolher o laço. */
   vale: {
     ativo: true,
-    validade: "31/03",
+    validade: "31/03/2027",
     valores: [
       { valor: 28, dica: "um laço" },
       { valor: 38, dica: "laço especial ou dupla" },
