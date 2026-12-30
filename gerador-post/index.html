@@ -50,7 +50,7 @@
   <main class="pagina">
     <section>
       <h1>Gerador de Posts</h1>
-      <p class="sub">Escolha o laço, ajuste o texto, baixe a imagem e copie a legenda.</p>
+      <p class="sub">Escolha a foto, ajuste o texto, baixe a imagem e copie a legenda.</p>
       <form id="form" novalidate>
         <div class="linha2">
           <label>Tipo de post
@@ -69,11 +69,11 @@
             </select>
           </label>
         </div>
-        <label>Laço do catálogo
-          <select id="produto"></select>
-        </label>
-        <label>Ou use uma foto do celular (fica mais nítida)
+        <label>Foto do celular
           <input type="file" id="arquivo" accept="image/*">
+        </label>
+        <label>Preencher nome, preço e descrição com
+          <select id="produto"></select>
         </label>
         <div class="linha2" id="ajustes">
           <label>Zoom da foto <input type="range" id="zoom" min="1" max="2.5" step="0.05" value="1"></label>
@@ -257,6 +257,10 @@
           const esc = Math.max(fw / foto.naturalWidth, fh / foto.naturalHeight) * Number($("zoom").value);
           const l = foto.naturalWidth * esc, a = foto.naturalHeight * esc;
           ctx.drawImage(foto, fx + (fw - l) / 2, fy + (fh - a) * Number($("posicao").value), l, a);
+        } else {
+          ctx.fillStyle = TINTA; ctx.font = '600 36px "Figtree", sans-serif';
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText("Escolha uma foto do celular", W / 2, fy + fh / 2);
         }
         ctx.restore();
         y = fy + fh + 16;
@@ -290,12 +294,7 @@
     /* ---------- eventos ---------- */
     const atualizarLegenda = () => { $("legenda").value = legendaPronta(); };
     function tudo() { preencher(); atualizarLegenda(); desenhar(); }
-    function usarCatalogo() {
-      fotoPropria = ""; $("arquivo").value = "";
-      carregarFoto("../img/produtos/" + lista[$("produto").value].img);
-    }
-
-    $("produto").addEventListener("change", () => { usarCatalogo(); tudo(); });
+    $("produto").addEventListener("change", tudo);
     $("tipo").addEventListener("change", tudo);
     ["formato", "cor", "zoom", "posicao"].forEach(id => $(id).addEventListener("input", desenhar));
     ["chamada", "titulo", "texto", "preco"].forEach(id => $(id).addEventListener("input", () => { desenhar(); atualizarLegenda(); }));
@@ -330,13 +329,20 @@
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }
+    function faltaFoto() {
+      if ($("tipo").value === "aviso" || fotoPropria) return false;
+      status("Escolha primeiro uma foto do celular.");
+      return true;
+    }
     const ERRO_ARQUIVO = "O navegador bloqueou salvar. Abra a página pelo site publicado (ou servidor local), não direto do arquivo.";
 
     $("baixar").addEventListener("click", async () => {
+      if (faltaFoto()) return;
       try { baixar(await gerarArquivo()); status("Imagem salva."); }
       catch { status(ERRO_ARQUIVO); }
     });
     $("compartilhar").addEventListener("click", async () => {
+      if (faltaFoto()) return;
       let arquivo;
       try { arquivo = await gerarArquivo(); } catch { return status(ERRO_ARQUIVO); }
       if (navigator.canShare && navigator.canShare({ files: [arquivo] })) {
@@ -350,7 +356,6 @@
       }
     });
 
-    usarCatalogo();
     tudo();
     Promise.all(['700 40px "Dancing Script"', '400 40px "Young Serif"', '500 30px "Figtree"', '700 46px "Figtree"']
       .map(f => document.fonts.load(f))).then(desenhar, desenhar);
